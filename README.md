@@ -1,3 +1,74 @@
+# supersplat-align
+
+[SuperSplat Editor](https://github.com/playcanvas/supersplat)（v3.10.2）をフォークし、**複数の3DGSデータの位置合わせ（アライン）機能**を追加するプロジェクトです。
+
+> **状態: 開発中** — アライン機能はまだ実装されていません。現時点の動作はフォーク元の SuperSplat Editor と同じです。
+
+## フォークした目的
+
+同じ場所を季節や時期を変えて撮影した3DGSデータは、スケール・原点・向きがデータごとにばらばらです。そのままでは重ねて比較したり、同じ座標系のデータとして並べて使ったりできません。
+
+SuperSplat Editor には計測・水平合わせ・移動/回転ギズモ・PLY書き出しといった、位置合わせに必要な部品がすでに揃っています。これらを最大限に活用し、複数データを一つの座標系に揃える作業をブラウザ上で完結できるようにするためにフォークしました。
+
+## ゴール
+
+複数の3DGSデータ（季節違いなど）について、次の3つを一致させた状態で **PLY として保存** できること。
+
+1. スケール
+2. 原点（0, 0, 0）
+3. 方向（水平・向き）
+
+### スコープ外
+
+- UI の細かい磨き込み
+- 3DGS のノイズ除去（代わりに「近傍スプラットへのスナップ」と「3点の近接・共線の警告」でピックのぶれを抑えます）
+
+## アラインの手順（予定）
+
+基準にするデータを **base**、base に合わせ込むデータを **target** と呼びます。
+
+1. **2点スケール** — 実寸のわかっている2点を選び、長さを入力してスケールを決める
+2. **地面3点で水平** — 地面上の3点を選び、その面を水平にする
+3. **原点** — 原点にしたい1点を選び、(0, 0, 0) に移動する
+4. **3点対応フィット** — base と target で対応する3点を選び、target を base に合わせる
+5. **微調整して確定** — 移動/回転ギズモで微調整し、Enter で確定する
+
+base は 1〜3、target は 1〜5 を毎回すべて通します。作業中は `b` / `t` キーで base と target の表示をすぐに切り替えられるようにします。途中の変換はメモリ上だけで扱い、PLY の書き出しはすべて確定したあとに一度だけ行います。
+
+## セットアップ
+
+Node.js 20.19 以降が必要です。
+
+```sh
+git clone https://github.com/aktnk/supersplat-align.git
+cd supersplat-align
+npm install
+npm run develop   # http://localhost:3000
+```
+
+## フォーク元との関係
+
+- 追加機能は `src/align/` に分けて実装し、フォーク元のファイルへの変更は最小限にとどめます。フォーク元の更新を取り込みやすくするためです。
+- フォーク元の更新は次のように取り込みます。
+
+  ```sh
+  git remote add upstream https://github.com/playcanvas/supersplat.git   # 初回のみ
+  git fetch upstream
+  git merge upstream/main
+  ```
+
+- 開発の方針や設計上の決まりは [CLAUDE.md](CLAUDE.md) にまとめています。
+
+## ライセンス
+
+フォーク元と同じ MIT ライセンスです（[LICENSE](LICENSE)）。Copyright (c) PlayCanvas Ltd.
+
+---
+
+<!-- 以下はフォーク元（playcanvas/supersplat v3.10.2）の README です。フォーク元の更新を取り込みやすくするため、手を加えずに残しています。 -->
+
+以下はフォーク元 [playcanvas/supersplat](https://github.com/playcanvas/supersplat) の README（原文のまま）です。
+
 # SuperSplat Editor
 
 [![Github Release](https://img.shields.io/github/v/release/playcanvas/supersplat)](https://github.com/playcanvas/supersplat/releases)
