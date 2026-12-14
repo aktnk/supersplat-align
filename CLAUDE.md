@@ -34,7 +34,15 @@ SuperSplat Editor（PlayCanvas, v3.10.x）をベースに、**複数の3DGSデ�
 | 画面上のポイント・線の描画 | `src/tool-overlay.ts`, `src/ui/dimension-labels.ts` |
 | 文言 | `src/ui/localization.ts`（i18n キー。`npm run lint:locales` で検査） |
 
-既存コードの改変は最小限にし、アライン機能は可能な限り新規ファイル（例: `src/tools/align-*.ts`, `src/align/*.ts`）に閉じ込める。上流（playcanvas/supersplat）の更新を取り込みやすく保つため。
+### 追加機能は専用フォルダに分けて実装する
+
+上流（playcanvas/supersplat）の更新を取り込みやすく保つため、追加機能は既存ファイルに混ぜず専用フォルダに置く。
+
+- **追加コードはすべて `src/align/` 配下に置く**（ツール・数学処理・UI・ショートカット処理を含む）。`src/tools/` などの既存フォルダに新規ファイルを足さない。
+  - 例: `src/align/tools/`（ピック系ツール）、`src/align/math/`（フィット・退化判定・スナップ検索）、`src/align/ui/`（パネル等）、`src/align/index.ts`（登録の入口）
+- **テストは `test/align/` に置く**。`package.json` の `test` スクリプトは対象ファイルを個別に列挙しているので、追加したテストをそこに足す。
+- 既存ファイルへの変更は、`src/align/index.ts` の登録処理を呼び出すフック（`src/main.ts` での初期化、ツール登録、ショートカット定義、i18n キー追加など）に限定し、数行で済ませる。ロジックは既存ファイルに書かない。
+- 既存ファイルを変更した箇所には `// align:` コメントを付け、上流マージ時に差分を追えるようにする。
 
 ## 用語
 
@@ -96,5 +104,5 @@ npm test            # tsc + 単体テスト（test/*.mjs）
 - TypeScript。既存のスタイル（Prettier / `@playcanvas/eslint-config`）に従う。
 - コンポーネント間の連携は `events`（`events.on` / `events.fire` / `events.function` / `events.invoke`）を使う。既存のイベント名の命名に合わせ、アライン関連は `align.*` 名前空間にする。
 - ユーザーに見える文言は直書きせず i18n キー経由にする（UI磨き込みはスコープ外だが、キーは用意する）。
-- 数学処理（フィット計算、退化判定、スナップ検索など）は UI から分離した純粋関数にし、`test/` にテストを書く。
+- 数学処理（フィット計算、退化判定、スナップ検索など）は UI から分離した純粋関数にし（`src/align/math/`）、`test/align/` にテストを書く。
 - `playcanvas` の `Vec3` / `Mat4` / `Quat` を使う。ホットパスでは既存コードと同様にモジュールスコープの一時オブジェクトを再利用する。
